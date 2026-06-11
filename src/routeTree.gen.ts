@@ -9,38 +9,267 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TasbihRouteImport } from './routes/tasbih'
+import { Route as QuranRouteImport } from './routes/quran'
+import { Route as QiblaRouteImport } from './routes/qibla'
+import { Route as PrayerRouteImport } from './routes/prayer'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as MoreRouteImport } from './routes/more'
+import { Route as HadithRouteImport } from './routes/hadith'
+import { Route as DuaRouteImport } from './routes/dua'
+import { Route as AssistantRouteImport } from './routes/assistant'
+import { Route as AdhkarRouteImport } from './routes/adhkar'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as QuranSurahRouteImport } from './routes/quran.$surah'
+import { Route as ApiChatRouteImport } from './routes/api/chat'
 
+const TasbihRoute = TasbihRouteImport.update({
+  id: '/tasbih',
+  path: '/tasbih',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuranRoute = QuranRouteImport.update({
+  id: '/quran',
+  path: '/quran',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QiblaRoute = QiblaRouteImport.update({
+  id: '/qibla',
+  path: '/qibla',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrayerRoute = PrayerRouteImport.update({
+  id: '/prayer',
+  path: '/prayer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MoreRoute = MoreRouteImport.update({
+  id: '/more',
+  path: '/more',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HadithRoute = HadithRouteImport.update({
+  id: '/hadith',
+  path: '/hadith',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DuaRoute = DuaRouteImport.update({
+  id: '/dua',
+  path: '/dua',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AssistantRoute = AssistantRouteImport.update({
+  id: '/assistant',
+  path: '/assistant',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdhkarRoute = AdhkarRouteImport.update({
+  id: '/adhkar',
+  path: '/adhkar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const QuranSurahRoute = QuranSurahRouteImport.update({
+  id: '/$surah',
+  path: '/$surah',
+  getParentRoute: () => QuranRoute,
+} as any)
+const ApiChatRoute = ApiChatRouteImport.update({
+  id: '/api/chat',
+  path: '/api/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/adhkar': typeof AdhkarRoute
+  '/assistant': typeof AssistantRoute
+  '/dua': typeof DuaRoute
+  '/hadith': typeof HadithRoute
+  '/more': typeof MoreRoute
+  '/onboarding': typeof OnboardingRoute
+  '/prayer': typeof PrayerRoute
+  '/qibla': typeof QiblaRoute
+  '/quran': typeof QuranRouteWithChildren
+  '/tasbih': typeof TasbihRoute
+  '/api/chat': typeof ApiChatRoute
+  '/quran/$surah': typeof QuranSurahRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/adhkar': typeof AdhkarRoute
+  '/assistant': typeof AssistantRoute
+  '/dua': typeof DuaRoute
+  '/hadith': typeof HadithRoute
+  '/more': typeof MoreRoute
+  '/onboarding': typeof OnboardingRoute
+  '/prayer': typeof PrayerRoute
+  '/qibla': typeof QiblaRoute
+  '/quran': typeof QuranRouteWithChildren
+  '/tasbih': typeof TasbihRoute
+  '/api/chat': typeof ApiChatRoute
+  '/quran/$surah': typeof QuranSurahRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/adhkar': typeof AdhkarRoute
+  '/assistant': typeof AssistantRoute
+  '/dua': typeof DuaRoute
+  '/hadith': typeof HadithRoute
+  '/more': typeof MoreRoute
+  '/onboarding': typeof OnboardingRoute
+  '/prayer': typeof PrayerRoute
+  '/qibla': typeof QiblaRoute
+  '/quran': typeof QuranRouteWithChildren
+  '/tasbih': typeof TasbihRoute
+  '/api/chat': typeof ApiChatRoute
+  '/quran/$surah': typeof QuranSurahRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/adhkar'
+    | '/assistant'
+    | '/dua'
+    | '/hadith'
+    | '/more'
+    | '/onboarding'
+    | '/prayer'
+    | '/qibla'
+    | '/quran'
+    | '/tasbih'
+    | '/api/chat'
+    | '/quran/$surah'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/adhkar'
+    | '/assistant'
+    | '/dua'
+    | '/hadith'
+    | '/more'
+    | '/onboarding'
+    | '/prayer'
+    | '/qibla'
+    | '/quran'
+    | '/tasbih'
+    | '/api/chat'
+    | '/quran/$surah'
+  id:
+    | '__root__'
+    | '/'
+    | '/adhkar'
+    | '/assistant'
+    | '/dua'
+    | '/hadith'
+    | '/more'
+    | '/onboarding'
+    | '/prayer'
+    | '/qibla'
+    | '/quran'
+    | '/tasbih'
+    | '/api/chat'
+    | '/quran/$surah'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdhkarRoute: typeof AdhkarRoute
+  AssistantRoute: typeof AssistantRoute
+  DuaRoute: typeof DuaRoute
+  HadithRoute: typeof HadithRoute
+  MoreRoute: typeof MoreRoute
+  OnboardingRoute: typeof OnboardingRoute
+  PrayerRoute: typeof PrayerRoute
+  QiblaRoute: typeof QiblaRoute
+  QuranRoute: typeof QuranRouteWithChildren
+  TasbihRoute: typeof TasbihRoute
+  ApiChatRoute: typeof ApiChatRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/tasbih': {
+      id: '/tasbih'
+      path: '/tasbih'
+      fullPath: '/tasbih'
+      preLoaderRoute: typeof TasbihRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quran': {
+      id: '/quran'
+      path: '/quran'
+      fullPath: '/quran'
+      preLoaderRoute: typeof QuranRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/qibla': {
+      id: '/qibla'
+      path: '/qibla'
+      fullPath: '/qibla'
+      preLoaderRoute: typeof QiblaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prayer': {
+      id: '/prayer'
+      path: '/prayer'
+      fullPath: '/prayer'
+      preLoaderRoute: typeof PrayerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/more': {
+      id: '/more'
+      path: '/more'
+      fullPath: '/more'
+      preLoaderRoute: typeof MoreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hadith': {
+      id: '/hadith'
+      path: '/hadith'
+      fullPath: '/hadith'
+      preLoaderRoute: typeof HadithRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dua': {
+      id: '/dua'
+      path: '/dua'
+      fullPath: '/dua'
+      preLoaderRoute: typeof DuaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/assistant': {
+      id: '/assistant'
+      path: '/assistant'
+      fullPath: '/assistant'
+      preLoaderRoute: typeof AssistantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/adhkar': {
+      id: '/adhkar'
+      path: '/adhkar'
+      fullPath: '/adhkar'
+      preLoaderRoute: typeof AdhkarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -48,22 +277,47 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/quran/$surah': {
+      id: '/quran/$surah'
+      path: '/$surah'
+      fullPath: '/quran/$surah'
+      preLoaderRoute: typeof QuranSurahRouteImport
+      parentRoute: typeof QuranRoute
+    }
+    '/api/chat': {
+      id: '/api/chat'
+      path: '/api/chat'
+      fullPath: '/api/chat'
+      preLoaderRoute: typeof ApiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface QuranRouteChildren {
+  QuranSurahRoute: typeof QuranSurahRoute
+}
+
+const QuranRouteChildren: QuranRouteChildren = {
+  QuranSurahRoute: QuranSurahRoute,
+}
+
+const QuranRouteWithChildren = QuranRoute._addFileChildren(QuranRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdhkarRoute: AdhkarRoute,
+  AssistantRoute: AssistantRoute,
+  DuaRoute: DuaRoute,
+  HadithRoute: HadithRoute,
+  MoreRoute: MoreRoute,
+  OnboardingRoute: OnboardingRoute,
+  PrayerRoute: PrayerRoute,
+  QiblaRoute: QiblaRoute,
+  QuranRoute: QuranRouteWithChildren,
+  TasbihRoute: TasbihRoute,
+  ApiChatRoute: ApiChatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

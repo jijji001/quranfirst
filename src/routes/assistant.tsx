@@ -115,10 +115,8 @@ function Assistant() {
             );
           }
           return (
-            <div key={m.id} className="rounded-2xl border border-border bg-card p-4 text-sm">
-              <article className="prose prose-sm max-w-none prose-headings:text-primary prose-headings:font-semibold prose-h2:text-base prose-h2:mt-3 prose-h2:mb-1 prose-blockquote:border-l-primary prose-blockquote:bg-primary/5 prose-blockquote:rounded-r prose-blockquote:py-1 prose-strong:text-foreground">
-                <ReactMarkdown>{text || "…"}</ReactMarkdown>
-              </article>
+            <div key={m.id} className="rounded-2xl border border-border bg-card p-4 text-sm leading-relaxed [&_h2]:text-primary [&_h2]:font-semibold [&_h2]:text-base [&_h2]:mt-3 [&_h2]:mb-1 [&_blockquote]:border-l-2 [&_blockquote]:border-primary [&_blockquote]:bg-primary/5 [&_blockquote]:pl-3 [&_blockquote]:py-1 [&_blockquote]:my-2 [&_blockquote]:rounded-r [&_p]:my-1.5 [&_strong]:text-foreground [&_strong]:font-semibold">
+              <ReactMarkdown>{text || "…"}</ReactMarkdown>
             </div>
           );
         })}

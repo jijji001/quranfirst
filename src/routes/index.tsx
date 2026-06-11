@@ -60,14 +60,24 @@ function Dashboard() {
           <span className="opacity-80">/ {goal} min</span>
         </div>
         <Progress value={pct} className="mt-3 h-2 bg-primary-foreground/20" />
-        <Link
-          to={lastSurah ? "/quran/$surah" : "/quran"}
-          params={lastSurah ? { surah: String(lastSurah.surah) } : undefined as never}
-          className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary-foreground text-primary text-sm font-semibold px-4 py-2"
-        >
-          <BookOpen className="h-4 w-4" />
-          {lastSurah ? "Continue reading" : "Start reading"}
-        </Link>
+        {lastSurah ? (
+          <Link
+            to="/quran/$surah"
+            params={{ surah: String(lastSurah.surah) }}
+            className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary-foreground text-primary text-sm font-semibold px-4 py-2"
+          >
+            <BookOpen className="h-4 w-4" />
+            Continue reading
+          </Link>
+        ) : (
+          <Link
+            to="/quran"
+            className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary-foreground text-primary text-sm font-semibold px-4 py-2"
+          >
+            <BookOpen className="h-4 w-4" />
+            Start reading
+          </Link>
+        )}
       </div>
 
       {today_friday && (

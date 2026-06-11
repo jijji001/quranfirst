@@ -114,9 +114,3 @@ function SurahPage() {
     </>
   );
 }
-
-function SurahPageWrapper() {
-  return <SurahPage />;
-}
-void SurahPageWrapper;
-void useState;

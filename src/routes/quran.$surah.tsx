@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { fetchSurah, SURAHS } from "@/lib/quran-data";
 import { AppShell, PageHeader } from "@/components/AppShell";
 import { OnboardingGate } from "@/components/OnboardingGate";

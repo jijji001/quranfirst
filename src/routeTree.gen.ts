@@ -17,11 +17,16 @@ import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as MoreRouteImport } from './routes/more'
 import { Route as HadithRouteImport } from './routes/hadith'
 import { Route as DuaRouteImport } from './routes/dua'
+import { Route as BookmarksRouteImport } from './routes/bookmarks'
 import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as AdhkarRouteImport } from './routes/adhkar'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as QuranSurahRouteImport } from './routes/quran.$surah'
+import { Route as HadithDailyRouteImport } from './routes/hadith.daily'
+import { Route as HadithCollectionRouteImport } from './routes/hadith.$collection'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as QuranPagePageRouteImport } from './routes/quran.page.$page'
+import { Route as QuranJuzJuzRouteImport } from './routes/quran.juz.$juz'
 
 const TasbihRoute = TasbihRouteImport.update({
   id: '/tasbih',
@@ -63,6 +68,11 @@ const DuaRoute = DuaRouteImport.update({
   path: '/dua',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BookmarksRoute = BookmarksRouteImport.update({
+  id: '/bookmarks',
+  path: '/bookmarks',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AssistantRoute = AssistantRouteImport.update({
   id: '/assistant',
   path: '/assistant',
@@ -83,18 +93,39 @@ const QuranSurahRoute = QuranSurahRouteImport.update({
   path: '/$surah',
   getParentRoute: () => QuranRoute,
 } as any)
+const HadithDailyRoute = HadithDailyRouteImport.update({
+  id: '/daily',
+  path: '/daily',
+  getParentRoute: () => HadithRoute,
+} as any)
+const HadithCollectionRoute = HadithCollectionRouteImport.update({
+  id: '/$collection',
+  path: '/$collection',
+  getParentRoute: () => HadithRoute,
+} as any)
 const ApiChatRoute = ApiChatRouteImport.update({
   id: '/api/chat',
   path: '/api/chat',
   getParentRoute: () => rootRouteImport,
+} as any)
+const QuranPagePageRoute = QuranPagePageRouteImport.update({
+  id: '/page/$page',
+  path: '/page/$page',
+  getParentRoute: () => QuranRoute,
+} as any)
+const QuranJuzJuzRoute = QuranJuzJuzRouteImport.update({
+  id: '/juz/$juz',
+  path: '/juz/$juz',
+  getParentRoute: () => QuranRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/adhkar': typeof AdhkarRoute
   '/assistant': typeof AssistantRoute
+  '/bookmarks': typeof BookmarksRoute
   '/dua': typeof DuaRoute
-  '/hadith': typeof HadithRoute
+  '/hadith': typeof HadithRouteWithChildren
   '/more': typeof MoreRoute
   '/onboarding': typeof OnboardingRoute
   '/prayer': typeof PrayerRoute
@@ -102,14 +133,19 @@ export interface FileRoutesByFullPath {
   '/quran': typeof QuranRouteWithChildren
   '/tasbih': typeof TasbihRoute
   '/api/chat': typeof ApiChatRoute
+  '/hadith/$collection': typeof HadithCollectionRoute
+  '/hadith/daily': typeof HadithDailyRoute
   '/quran/$surah': typeof QuranSurahRoute
+  '/quran/juz/$juz': typeof QuranJuzJuzRoute
+  '/quran/page/$page': typeof QuranPagePageRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/adhkar': typeof AdhkarRoute
   '/assistant': typeof AssistantRoute
+  '/bookmarks': typeof BookmarksRoute
   '/dua': typeof DuaRoute
-  '/hadith': typeof HadithRoute
+  '/hadith': typeof HadithRouteWithChildren
   '/more': typeof MoreRoute
   '/onboarding': typeof OnboardingRoute
   '/prayer': typeof PrayerRoute
@@ -117,15 +153,20 @@ export interface FileRoutesByTo {
   '/quran': typeof QuranRouteWithChildren
   '/tasbih': typeof TasbihRoute
   '/api/chat': typeof ApiChatRoute
+  '/hadith/$collection': typeof HadithCollectionRoute
+  '/hadith/daily': typeof HadithDailyRoute
   '/quran/$surah': typeof QuranSurahRoute
+  '/quran/juz/$juz': typeof QuranJuzJuzRoute
+  '/quran/page/$page': typeof QuranPagePageRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/adhkar': typeof AdhkarRoute
   '/assistant': typeof AssistantRoute
+  '/bookmarks': typeof BookmarksRoute
   '/dua': typeof DuaRoute
-  '/hadith': typeof HadithRoute
+  '/hadith': typeof HadithRouteWithChildren
   '/more': typeof MoreRoute
   '/onboarding': typeof OnboardingRoute
   '/prayer': typeof PrayerRoute
@@ -133,7 +174,11 @@ export interface FileRoutesById {
   '/quran': typeof QuranRouteWithChildren
   '/tasbih': typeof TasbihRoute
   '/api/chat': typeof ApiChatRoute
+  '/hadith/$collection': typeof HadithCollectionRoute
+  '/hadith/daily': typeof HadithDailyRoute
   '/quran/$surah': typeof QuranSurahRoute
+  '/quran/juz/$juz': typeof QuranJuzJuzRoute
+  '/quran/page/$page': typeof QuranPagePageRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -141,6 +186,7 @@ export interface FileRouteTypes {
     | '/'
     | '/adhkar'
     | '/assistant'
+    | '/bookmarks'
     | '/dua'
     | '/hadith'
     | '/more'
@@ -150,12 +196,17 @@ export interface FileRouteTypes {
     | '/quran'
     | '/tasbih'
     | '/api/chat'
+    | '/hadith/$collection'
+    | '/hadith/daily'
     | '/quran/$surah'
+    | '/quran/juz/$juz'
+    | '/quran/page/$page'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/adhkar'
     | '/assistant'
+    | '/bookmarks'
     | '/dua'
     | '/hadith'
     | '/more'
@@ -165,12 +216,17 @@ export interface FileRouteTypes {
     | '/quran'
     | '/tasbih'
     | '/api/chat'
+    | '/hadith/$collection'
+    | '/hadith/daily'
     | '/quran/$surah'
+    | '/quran/juz/$juz'
+    | '/quran/page/$page'
   id:
     | '__root__'
     | '/'
     | '/adhkar'
     | '/assistant'
+    | '/bookmarks'
     | '/dua'
     | '/hadith'
     | '/more'
@@ -180,15 +236,20 @@ export interface FileRouteTypes {
     | '/quran'
     | '/tasbih'
     | '/api/chat'
+    | '/hadith/$collection'
+    | '/hadith/daily'
     | '/quran/$surah'
+    | '/quran/juz/$juz'
+    | '/quran/page/$page'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdhkarRoute: typeof AdhkarRoute
   AssistantRoute: typeof AssistantRoute
+  BookmarksRoute: typeof BookmarksRoute
   DuaRoute: typeof DuaRoute
-  HadithRoute: typeof HadithRoute
+  HadithRoute: typeof HadithRouteWithChildren
   MoreRoute: typeof MoreRoute
   OnboardingRoute: typeof OnboardingRoute
   PrayerRoute: typeof PrayerRoute
@@ -256,6 +317,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DuaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/bookmarks': {
+      id: '/bookmarks'
+      path: '/bookmarks'
+      fullPath: '/bookmarks'
+      preLoaderRoute: typeof BookmarksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/assistant': {
       id: '/assistant'
       path: '/assistant'
@@ -284,6 +352,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof QuranSurahRouteImport
       parentRoute: typeof QuranRoute
     }
+    '/hadith/daily': {
+      id: '/hadith/daily'
+      path: '/daily'
+      fullPath: '/hadith/daily'
+      preLoaderRoute: typeof HadithDailyRouteImport
+      parentRoute: typeof HadithRoute
+    }
+    '/hadith/$collection': {
+      id: '/hadith/$collection'
+      path: '/$collection'
+      fullPath: '/hadith/$collection'
+      preLoaderRoute: typeof HadithCollectionRouteImport
+      parentRoute: typeof HadithRoute
+    }
     '/api/chat': {
       id: '/api/chat'
       path: '/api/chat'
@@ -291,15 +373,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/quran/page/$page': {
+      id: '/quran/page/$page'
+      path: '/page/$page'
+      fullPath: '/quran/page/$page'
+      preLoaderRoute: typeof QuranPagePageRouteImport
+      parentRoute: typeof QuranRoute
+    }
+    '/quran/juz/$juz': {
+      id: '/quran/juz/$juz'
+      path: '/juz/$juz'
+      fullPath: '/quran/juz/$juz'
+      preLoaderRoute: typeof QuranJuzJuzRouteImport
+      parentRoute: typeof QuranRoute
+    }
   }
 }
 
+interface HadithRouteChildren {
+  HadithCollectionRoute: typeof HadithCollectionRoute
+  HadithDailyRoute: typeof HadithDailyRoute
+}
+
+const HadithRouteChildren: HadithRouteChildren = {
+  HadithCollectionRoute: HadithCollectionRoute,
+  HadithDailyRoute: HadithDailyRoute,
+}
+
+const HadithRouteWithChildren =
+  HadithRoute._addFileChildren(HadithRouteChildren)
+
 interface QuranRouteChildren {
   QuranSurahRoute: typeof QuranSurahRoute
+  QuranJuzJuzRoute: typeof QuranJuzJuzRoute
+  QuranPagePageRoute: typeof QuranPagePageRoute
 }
 
 const QuranRouteChildren: QuranRouteChildren = {
   QuranSurahRoute: QuranSurahRoute,
+  QuranJuzJuzRoute: QuranJuzJuzRoute,
+  QuranPagePageRoute: QuranPagePageRoute,
 }
 
 const QuranRouteWithChildren = QuranRoute._addFileChildren(QuranRouteChildren)
@@ -308,8 +421,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdhkarRoute: AdhkarRoute,
   AssistantRoute: AssistantRoute,
+  BookmarksRoute: BookmarksRoute,
   DuaRoute: DuaRoute,
-  HadithRoute: HadithRoute,
+  HadithRoute: HadithRouteWithChildren,
   MoreRoute: MoreRoute,
   OnboardingRoute: OnboardingRoute,
   PrayerRoute: PrayerRoute,
@@ -321,13 +435,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

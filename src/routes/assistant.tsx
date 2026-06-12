@@ -3,16 +3,26 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
+import { z } from "zod";
 import { AppShell, PageHeader } from "@/components/AppShell";
 import { OnboardingGate } from "@/components/OnboardingGate";
 import { useLocal } from "@/lib/storage";
 import { Send, Sparkles, RotateCcw } from "lucide-react";
 
+const searchSchema = z.object({
+  q: z.string().optional(),
+  auto: z.coerce.number().optional(),
+});
+
 export const Route = createFileRoute("/assistant")({
+  validateSearch: searchSchema,
   head: () => ({
     meta: [
       { title: "Islamic AI Assistant — Quran First" },
-      { name: "description", content: "Ask any Islamic question and get answers with Quran and Hadith evidence." },
+      {
+        name: "description",
+        content: "Ask any Islamic question and get answers with Quran and Hadith evidence.",
+      },
     ],
   }),
   component: () => (
@@ -32,6 +42,7 @@ const SUGGESTIONS = [
 ];
 
 function Assistant() {
+  const search = Route.useSearch();
   const [stored, setStored] = useLocal<UIMessage[]>("qf:chat", []);
   const [transport] = useState(() => new DefaultChatTransport({ api: "/api/chat" }));
   const { messages, sendMessage, status, setMessages } = useChat({
@@ -39,9 +50,19 @@ function Assistant() {
     messages: stored,
     transport,
   });
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(search.q && !search.auto ? search.q : "");
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const autoSent = useRef(false);
+
+  // Auto-send when arriving with ?q=...&auto=1
+  useEffect(() => {
+    if (autoSent.current) return;
+    if (search.q && search.auto === 1) {
+      autoSent.current = true;
+      void sendMessage({ text: search.q });
+    }
+  }, [search.q, search.auto, sendMessage]);
 
   useEffect(() => {
     if (status === "ready") setStored(messages);
@@ -50,10 +71,6 @@ function Assistant() {
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, status]);
-
-  useEffect(() => {
-    inputRef.current?.focus();
-  }, [status]);
 
   const loading = status === "submitted" || status === "streaming";
 
@@ -71,7 +88,7 @@ function Assistant() {
 
   return (
     <div className="flex flex-col min-h-[calc(100vh-5rem)]">
-      <PageHeader title="Islamic AI" subtitle="Answers with Quran & Hadith evidence" />
+      <PageHeader title="Islamic AI" subtitle="Quran · Hadith · Explanation · References" />
       <div className="px-5 flex justify-end -mt-2 mb-2">
         {messages.length > 0 && (
           <button onClick={reset} className="text-xs text-muted-foreground flex items-center gap-1">
@@ -86,7 +103,8 @@ function Assistant() {
             <div className="rounded-2xl bg-primary/5 border border-primary/20 p-4 flex gap-3">
               <Sparkles className="h-5 w-5 text-primary shrink-0 mt-0.5" />
               <p className="text-sm text-muted-foreground">
-                Ask anything about Islam. I'll respond with an answer, Quran evidence, hadith evidence, and source.
+                Ask anything about Islam. Replies include Quran evidence, hadith evidence,
+                explanation, and references. For personal rulings, consult a qualified scholar.
               </p>
             </div>
             <div className="grid gap-2">
@@ -108,14 +126,17 @@ function Assistant() {
           if (m.role === "user") {
             return (
               <div key={m.id} className="flex justify-end">
-                <div className="max-w-[85%] rounded-2xl rounded-br-md bg-primary text-primary-foreground px-4 py-2.5 text-sm">
+                <div className="max-w-[85%] rounded-2xl rounded-br-md bg-primary text-primary-foreground px-4 py-2.5 text-sm whitespace-pre-wrap">
                   {text}
                 </div>
               </div>
             );
           }
           return (
-            <div key={m.id} className="rounded-2xl border border-border bg-card p-4 text-sm leading-relaxed [&_h2]:text-primary [&_h2]:font-semibold [&_h2]:text-base [&_h2]:mt-3 [&_h2]:mb-1 [&_blockquote]:border-l-2 [&_blockquote]:border-primary [&_blockquote]:bg-primary/5 [&_blockquote]:pl-3 [&_blockquote]:py-1 [&_blockquote]:my-2 [&_blockquote]:rounded-r [&_p]:my-1.5 [&_strong]:text-foreground [&_strong]:font-semibold">
+            <div
+              key={m.id}
+              className="rounded-2xl border border-border bg-card p-4 text-sm leading-relaxed [&_h2]:text-primary [&_h2]:font-semibold [&_h2]:text-base [&_h2]:mt-3 [&_h2]:mb-1 [&_blockquote]:border-l-2 [&_blockquote]:border-primary [&_blockquote]:bg-primary/5 [&_blockquote]:pl-3 [&_blockquote]:py-1 [&_blockquote]:my-2 [&_blockquote]:rounded-r [&_p]:my-1.5 [&_strong]:text-foreground [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-2 [&_li]:my-0.5"
+            >
               <ReactMarkdown>{text || "…"}</ReactMarkdown>
             </div>
           );

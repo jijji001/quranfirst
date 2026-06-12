@@ -97,11 +97,13 @@ function Dashboard() {
         <Tile to="/quran" icon={BookOpen} label="Quran reader" />
         <Tile to="/assistant" icon={Sparkles} label="Islamic AI" />
         <Tile to="/hadith" icon={Library} label="Hadith" />
+        <Tile to="/hadith/daily" icon={Calendar} label="Daily Hadith" />
         <Tile to="/dua" icon={Heart} label="Duas" />
         <Tile to="/tasbih" icon={ListOrdered} label="Tasbih" />
         <Tile to="/prayer" icon={Clock} label="Prayer times" />
         <Tile to="/adhkar" icon={Sun} label="Morning/Eve" />
         <Tile to="/qibla" icon={Compass} label="Qibla" />
+        <Tile to="/bookmarks" icon={Bookmark} label="Bookmarks" />
       </div>
 
       <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mt-7 mb-3">

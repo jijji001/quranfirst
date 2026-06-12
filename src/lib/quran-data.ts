@@ -1,4 +1,4 @@
-// Surah metadata — full list of 114 surahs
+// Quran data: surah list, fetchers (surah/juz/page/tafsir), offline cache.
 export type SurahMeta = {
   number: number;
   name: string;
@@ -125,42 +125,142 @@ export const SURAHS: SurahMeta[] = [
   { number: 114, name: "الناس", englishName: "An-Naas", englishNameTranslation: "Mankind", numberOfAyahs: 6, revelationType: "Meccan" },
 ];
 
-export type Ayah = { numberInSurah: number; arabic: string; english: string };
+export type Ayah = {
+  number?: number; // global ayah number 1..6236
+  numberInSurah: number;
+  surah: number;
+  surahName?: string;
+  arabic: string;
+  english: string;
+  juz?: number;
+  page?: number;
+};
 
-const CACHE_PREFIX = "qf:surah:";
+const SURAH_CACHE = "qf:surah:";
+const JUZ_CACHE = "qf:juz:";
+const PAGE_CACHE = "qf:page:";
+const TAFSIR_CACHE = "qf:tafsir:";
+
+function cacheGet<T>(k: string): T | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(k);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+function cacheSet<T>(k: string, v: T) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(k, JSON.stringify(v));
+  } catch {
+    /* quota */
+  }
+}
+
+type ApiAyah = {
+  number: number;
+  numberInSurah: number;
+  text: string;
+  juz?: number;
+  page?: number;
+  surah?: { number: number; englishName: string };
+};
 
 export async function fetchSurah(surahNumber: number): Promise<Ayah[]> {
-  // try cache (offline support)
-  if (typeof window !== "undefined") {
-    const cached = localStorage.getItem(CACHE_PREFIX + surahNumber);
-    if (cached) {
-      try {
-        return JSON.parse(cached) as Ayah[];
-      } catch {
-        // fallthrough
-      }
-    }
-  }
+  const cached = cacheGet<Ayah[]>(SURAH_CACHE + surahNumber);
+  if (cached) return cached;
   const res = await fetch(
     `https://api.alquran.cloud/v1/surah/${surahNumber}/editions/quran-uthmani,en.sahih`,
   );
   if (!res.ok) throw new Error("Failed to load surah");
-  const data = (await res.json()) as {
-    data: Array<{ ayahs: Array<{ numberInSurah: number; text: string }> }>;
-  };
-  const arabic = data.data[0].ayahs;
-  const english = data.data[1].ayahs;
-  const ayahs: Ayah[] = arabic.map((a, i) => ({
+  const data = (await res.json()) as { data: Array<{ ayahs: ApiAyah[] }> };
+  const ar = data.data[0].ayahs;
+  const en = data.data[1].ayahs;
+  const ayahs: Ayah[] = ar.map((a, i) => ({
+    number: a.number,
     numberInSurah: a.numberInSurah,
+    surah: surahNumber,
     arabic: a.text,
-    english: english[i]?.text ?? "",
+    english: en[i]?.text ?? "",
+    juz: a.juz,
+    page: a.page,
   }));
-  if (typeof window !== "undefined") {
-    try {
-      localStorage.setItem(CACHE_PREFIX + surahNumber, JSON.stringify(ayahs));
-    } catch {
-      // quota — skip
-    }
-  }
+  cacheSet(SURAH_CACHE + surahNumber, ayahs);
   return ayahs;
+}
+
+export async function fetchJuz(juz: number): Promise<Ayah[]> {
+  const cached = cacheGet<Ayah[]>(JUZ_CACHE + juz);
+  if (cached) return cached;
+  const res = await fetch(
+    `https://api.alquran.cloud/v1/juz/${juz}/editions/quran-uthmani,en.sahih`,
+  );
+  if (!res.ok) throw new Error("Failed to load juz");
+  const data = (await res.json()) as { data: Array<{ ayahs: ApiAyah[] }> };
+  const ar = data.data[0].ayahs;
+  const en = data.data[1].ayahs;
+  const ayahs: Ayah[] = ar.map((a, i) => ({
+    number: a.number,
+    numberInSurah: a.numberInSurah,
+    surah: a.surah?.number ?? 0,
+    surahName: a.surah?.englishName,
+    arabic: a.text,
+    english: en[i]?.text ?? "",
+    page: a.page,
+  }));
+  cacheSet(JUZ_CACHE + juz, ayahs);
+  return ayahs;
+}
+
+export async function fetchPage(page: number): Promise<Ayah[]> {
+  const cached = cacheGet<Ayah[]>(PAGE_CACHE + page);
+  if (cached) return cached;
+  const res = await fetch(
+    `https://api.alquran.cloud/v1/page/${page}/editions/quran-uthmani,en.sahih`,
+  );
+  if (!res.ok) throw new Error("Failed to load page");
+  const data = (await res.json()) as { data: Array<{ ayahs: ApiAyah[] }> };
+  const ar = data.data[0].ayahs;
+  const en = data.data[1].ayahs;
+  const ayahs: Ayah[] = ar.map((a, i) => ({
+    number: a.number,
+    numberInSurah: a.numberInSurah,
+    surah: a.surah?.number ?? 0,
+    surahName: a.surah?.englishName,
+    arabic: a.text,
+    english: en[i]?.text ?? "",
+  }));
+  cacheSet(PAGE_CACHE + page, ayahs);
+  return ayahs;
+}
+
+export async function fetchTafsir(surah: number, ayah: number): Promise<string> {
+  const key = `${TAFSIR_CACHE}${surah}:${ayah}`;
+  const cached = cacheGet<string>(key);
+  if (cached) return cached;
+  // Tafsir al-Jalalayn (English, public domain)
+  const res = await fetch(`https://api.alquran.cloud/v1/ayah/${surah}:${ayah}/en.jalalayn`);
+  if (!res.ok) throw new Error("Failed to load tafsir");
+  const data = (await res.json()) as { data: { text: string } };
+  const text = data.data.text || "No tafsir available.";
+  cacheSet(key, text);
+  return text;
+}
+
+// Per-ayah audio URL — Mishary Alafasy, 128kbps
+export function ayahAudioUrl(globalAyahNumber: number): string {
+  return `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${globalAyahNumber}.mp3`;
+}
+
+// Parse "2:255" / "2 255" / "Al-Baqara 255" loosely → {surah, ayah} or null
+export function parseRef(input: string): { surah: number; ayah: number } | null {
+  const m = input.trim().match(/^(\d{1,3})\s*[:.\s]\s*(\d{1,3})$/);
+  if (m) {
+    const s = Number(m[1]);
+    const a = Number(m[2]);
+    if (s >= 1 && s <= 114 && a >= 1) return { surah: s, ayah: a };
+  }
+  return null;
 }

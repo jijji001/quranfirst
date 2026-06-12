@@ -5,7 +5,7 @@ import { AppShell } from "@/components/AppShell";
 import { Progress } from "@/components/ui/progress";
 import {
   BookOpen, Sparkles, Library, Heart, ListOrdered, Clock, Bell,
-  Sun, Flame, Target, BarChart3, Compass, Calendar,
+  Sun, Flame, Target, BarChart3, Compass, Calendar, Bookmark,
 } from "lucide-react";
 import type { ComponentType } from "react";
 

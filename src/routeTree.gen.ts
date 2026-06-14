@@ -16,7 +16,11 @@ import { Route as PrayerRouteImport } from './routes/prayer'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as MoreRouteImport } from './routes/more'
 import { Route as HadithRouteImport } from './routes/hadith'
+import { Route as GoalsRouteImport } from './routes/goals'
+import { Route as EmergencyRouteImport } from './routes/emergency'
 import { Route as DuaRouteImport } from './routes/dua'
+import { Route as DeedsRouteImport } from './routes/deeds'
+import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as BookmarksRouteImport } from './routes/bookmarks'
 import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as AdhkarRouteImport } from './routes/adhkar'
@@ -63,9 +67,29 @@ const HadithRoute = HadithRouteImport.update({
   path: '/hadith',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GoalsRoute = GoalsRouteImport.update({
+  id: '/goals',
+  path: '/goals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmergencyRoute = EmergencyRouteImport.update({
+  id: '/emergency',
+  path: '/emergency',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DuaRoute = DuaRouteImport.update({
   id: '/dua',
   path: '/dua',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeedsRoute = DeedsRouteImport.update({
+  id: '/deeds',
+  path: '/deeds',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalendarRoute = CalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BookmarksRoute = BookmarksRouteImport.update({
@@ -124,7 +148,11 @@ export interface FileRoutesByFullPath {
   '/adhkar': typeof AdhkarRoute
   '/assistant': typeof AssistantRoute
   '/bookmarks': typeof BookmarksRoute
+  '/calendar': typeof CalendarRoute
+  '/deeds': typeof DeedsRoute
   '/dua': typeof DuaRoute
+  '/emergency': typeof EmergencyRoute
+  '/goals': typeof GoalsRoute
   '/hadith': typeof HadithRouteWithChildren
   '/more': typeof MoreRoute
   '/onboarding': typeof OnboardingRoute
@@ -144,7 +172,11 @@ export interface FileRoutesByTo {
   '/adhkar': typeof AdhkarRoute
   '/assistant': typeof AssistantRoute
   '/bookmarks': typeof BookmarksRoute
+  '/calendar': typeof CalendarRoute
+  '/deeds': typeof DeedsRoute
   '/dua': typeof DuaRoute
+  '/emergency': typeof EmergencyRoute
+  '/goals': typeof GoalsRoute
   '/hadith': typeof HadithRouteWithChildren
   '/more': typeof MoreRoute
   '/onboarding': typeof OnboardingRoute
@@ -165,7 +197,11 @@ export interface FileRoutesById {
   '/adhkar': typeof AdhkarRoute
   '/assistant': typeof AssistantRoute
   '/bookmarks': typeof BookmarksRoute
+  '/calendar': typeof CalendarRoute
+  '/deeds': typeof DeedsRoute
   '/dua': typeof DuaRoute
+  '/emergency': typeof EmergencyRoute
+  '/goals': typeof GoalsRoute
   '/hadith': typeof HadithRouteWithChildren
   '/more': typeof MoreRoute
   '/onboarding': typeof OnboardingRoute
@@ -187,7 +223,11 @@ export interface FileRouteTypes {
     | '/adhkar'
     | '/assistant'
     | '/bookmarks'
+    | '/calendar'
+    | '/deeds'
     | '/dua'
+    | '/emergency'
+    | '/goals'
     | '/hadith'
     | '/more'
     | '/onboarding'
@@ -207,7 +247,11 @@ export interface FileRouteTypes {
     | '/adhkar'
     | '/assistant'
     | '/bookmarks'
+    | '/calendar'
+    | '/deeds'
     | '/dua'
+    | '/emergency'
+    | '/goals'
     | '/hadith'
     | '/more'
     | '/onboarding'
@@ -227,7 +271,11 @@ export interface FileRouteTypes {
     | '/adhkar'
     | '/assistant'
     | '/bookmarks'
+    | '/calendar'
+    | '/deeds'
     | '/dua'
+    | '/emergency'
+    | '/goals'
     | '/hadith'
     | '/more'
     | '/onboarding'
@@ -248,7 +296,11 @@ export interface RootRouteChildren {
   AdhkarRoute: typeof AdhkarRoute
   AssistantRoute: typeof AssistantRoute
   BookmarksRoute: typeof BookmarksRoute
+  CalendarRoute: typeof CalendarRoute
+  DeedsRoute: typeof DeedsRoute
   DuaRoute: typeof DuaRoute
+  EmergencyRoute: typeof EmergencyRoute
+  GoalsRoute: typeof GoalsRoute
   HadithRoute: typeof HadithRouteWithChildren
   MoreRoute: typeof MoreRoute
   OnboardingRoute: typeof OnboardingRoute
@@ -310,11 +362,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HadithRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/goals': {
+      id: '/goals'
+      path: '/goals'
+      fullPath: '/goals'
+      preLoaderRoute: typeof GoalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/emergency': {
+      id: '/emergency'
+      path: '/emergency'
+      fullPath: '/emergency'
+      preLoaderRoute: typeof EmergencyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dua': {
       id: '/dua'
       path: '/dua'
       fullPath: '/dua'
       preLoaderRoute: typeof DuaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/deeds': {
+      id: '/deeds'
+      path: '/deeds'
+      fullPath: '/deeds'
+      preLoaderRoute: typeof DeedsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calendar': {
+      id: '/calendar'
+      path: '/calendar'
+      fullPath: '/calendar'
+      preLoaderRoute: typeof CalendarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/bookmarks': {
@@ -422,7 +502,11 @@ const rootRouteChildren: RootRouteChildren = {
   AdhkarRoute: AdhkarRoute,
   AssistantRoute: AssistantRoute,
   BookmarksRoute: BookmarksRoute,
+  CalendarRoute: CalendarRoute,
+  DeedsRoute: DeedsRoute,
   DuaRoute: DuaRoute,
+  EmergencyRoute: EmergencyRoute,
+  GoalsRoute: GoalsRoute,
   HadithRoute: HadithRouteWithChildren,
   MoreRoute: MoreRoute,
   OnboardingRoute: OnboardingRoute,

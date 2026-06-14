@@ -89,6 +89,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:description", content: "Build your daily Quran habit — reader, Islamic AI, hadith, duas, prayer times, qibla, and streaks." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "Quran First" },
+      { name: "twitter:description", content: "Build your daily Quran habit — reader, Islamic AI, hadith, duas, prayer times, qibla, and streaks." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/e8938c52-14d2-47f6-821d-dd04b796dc4d/id-preview-ab16378a--09c97eef-7c3a-4ec2-b6e2-47285578901b.lovable.app-1781419995132.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/e8938c52-14d2-47f6-821d-dd04b796dc4d/id-preview-ab16378a--09c97eef-7c3a-4ec2-b6e2-47285578901b.lovable.app-1781419995132.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

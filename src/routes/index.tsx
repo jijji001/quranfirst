@@ -7,7 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import {
   BookOpen, Sparkles, Library, Heart, ListOrdered, Clock, Bell,
   Sun, Flame, Target, BarChart3, Compass, Calendar, Bookmark,
-  LifeBuoy, CalendarDays, CheckSquare,
+  LifeBuoy, CalendarDays, CheckSquare, Mail, Phone,
 } from "lucide-react";
 import type { ComponentType } from "react";
 
@@ -135,6 +135,36 @@ function Dashboard() {
         <Stat icon={Flame} label="Streak" value={streak.current} suffix="d" />
         <Stat icon={BarChart3} label="Longest" value={streak.longest} suffix="d" />
         <Stat icon={Bell} label="Today" value={today} suffix="m" />
+      </div>
+
+      <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mt-7 mb-3">
+        Contact Developer
+      </h2>
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
+        <a href="mailto:abduljijji4@gmail.com" className="flex items-center gap-3 text-sm active:scale-[0.99] transition-transform">
+          <div className="h-9 w-9 rounded-lg bg-primary/10 text-primary grid place-items-center shrink-0">
+            <Mail className="h-4 w-4" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-xs uppercase tracking-wider text-muted-foreground">Email</p>
+            <p className="font-medium truncate">abduljijji4@gmail.com</p>
+          </div>
+        </a>
+        <a href="tel:08032500041" className="flex items-center gap-3 text-sm active:scale-[0.99] transition-transform">
+          <div className="h-9 w-9 rounded-lg bg-gold/15 text-gold-foreground grid place-items-center shrink-0">
+            <Phone className="h-4 w-4" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-xs uppercase tracking-wider text-muted-foreground">Phone</p>
+            <p className="font-medium truncate">08032500041</p>
+          </div>
+        </a>
+        <Link
+          to="/about"
+          className="block text-center text-xs text-primary font-medium py-1"
+        >
+          View full developer profile →
+        </Link>
       </div>
 
       <Link to="/more" className="block mt-6 text-center text-sm text-muted-foreground py-3">

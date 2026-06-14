@@ -3,7 +3,7 @@ import { AppShell, PageHeader } from "@/components/AppShell";
 import { OnboardingGate } from "@/components/OnboardingGate";
 import { useOnboarding, useStreak, useTheme, saveOnboarding } from "@/lib/storage";
 import { Switch } from "@/components/ui/switch";
-import { Library, Heart, ListOrdered, Sun, Clock, RefreshCw } from "lucide-react";
+import { Library, Heart, ListOrdered, Sun, Clock, RefreshCw, User } from "lucide-react";
 
 export const Route = createFileRoute("/more")({
   head: () => ({
@@ -85,6 +85,7 @@ function More() {
                 ))}
               </div>
             </li>
+            <MoreItem to="/about" icon={User} label="About the Developer" />
             <li
               className="flex items-center gap-3 px-4 py-3 text-sm text-destructive"
               onClick={() => {

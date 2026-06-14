@@ -24,6 +24,7 @@ import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as BookmarksRouteImport } from './routes/bookmarks'
 import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as AdhkarRouteImport } from './routes/adhkar'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as QuranSurahRouteImport } from './routes/quran.$surah'
 import { Route as HadithDailyRouteImport } from './routes/hadith.daily'
@@ -107,6 +108,11 @@ const AdhkarRoute = AdhkarRouteImport.update({
   path: '/adhkar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -145,6 +151,7 @@ const QuranJuzJuzRoute = QuranJuzJuzRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/adhkar': typeof AdhkarRoute
   '/assistant': typeof AssistantRoute
   '/bookmarks': typeof BookmarksRoute
@@ -169,6 +176,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/adhkar': typeof AdhkarRoute
   '/assistant': typeof AssistantRoute
   '/bookmarks': typeof BookmarksRoute
@@ -194,6 +202,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/adhkar': typeof AdhkarRoute
   '/assistant': typeof AssistantRoute
   '/bookmarks': typeof BookmarksRoute
@@ -220,6 +229,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
     | '/adhkar'
     | '/assistant'
     | '/bookmarks'
@@ -244,6 +254,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
     | '/adhkar'
     | '/assistant'
     | '/bookmarks'
@@ -268,6 +279,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/about'
     | '/adhkar'
     | '/assistant'
     | '/bookmarks'
@@ -293,6 +305,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
   AdhkarRoute: typeof AdhkarRoute
   AssistantRoute: typeof AssistantRoute
   BookmarksRoute: typeof BookmarksRoute
@@ -418,6 +431,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdhkarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -499,6 +519,7 @@ const QuranRouteWithChildren = QuranRoute._addFileChildren(QuranRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
   AdhkarRoute: AdhkarRoute,
   AssistantRoute: AssistantRoute,
   BookmarksRoute: BookmarksRoute,

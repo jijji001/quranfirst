@@ -2,10 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { SITUATIONS, type Situation } from "@/lib/emergency-content";
-import { addBookmark } from "@/lib/bookmarks";
+import { toggleVerseBookmark, useVerseBookmarks } from "@/lib/bookmarks";
 import { toast } from "sonner";
 import {
-  Heart, BookOpen, ListOrdered, Library, Sparkles, Share2,
+  Heart, ListOrdered, Library, Sparkles, Share2,
   ArrowLeft, Bookmark, Play,
 } from "lucide-react";
 
@@ -41,7 +41,7 @@ function EmergencyMode() {
         <p className="px-5 text-sm text-muted-foreground mb-6">
           Choose what's on your heart. Allah is closer to you than your jugular vein.
         </p>
-        <div className="px-5 grid gap-2.5">
+        <div className="px-5 grid gap-2.5 pb-10">
           {SITUATIONS.map((s) => (
             <button
               key={s.id}
@@ -61,6 +61,8 @@ function EmergencyMode() {
 }
 
 function SituationView({ s, onBack }: { s: Situation; onBack: () => void }) {
+  const [verseBms, setVerseBms] = useVerseBookmarks();
+
   function share() {
     const v = s.verses[0];
     const text = `${v.english}\n— ${v.ref}\n\n${s.reminder}`;
@@ -73,10 +75,9 @@ function SituationView({ s, onBack }: { s: Situation; onBack: () => void }) {
   }
 
   function saveVerse(ref: string, english: string) {
-    // ref like "Quran 2:255"
     const m = ref.match(/(\d+):(\d+)/);
     if (m) {
-      addBookmark({ type: "verse", surah: Number(m[1]), ayah: Number(m[2]), note: english });
+      setVerseBms(toggleVerseBookmark(verseBms, { surah: Number(m[1]), ayah: Number(m[2]), english }));
       toast.success("Saved to bookmarks");
     } else {
       toast.success("Saved");
@@ -161,10 +162,18 @@ function SituationView({ s, onBack }: { s: Situation; onBack: () => void }) {
       </Section>
 
       <div className="px-5 mt-6 mb-10 grid grid-cols-2 gap-2.5">
-        <Quick to="/quran/$surah" params={{ surah: "36" }} icon={Play} label="Listen Quran" />
-        <Quick to="/dua" icon={Heart} label="Open Duas" />
-        <Quick to="/tasbih" icon={ListOrdered} label="Dhikr Counter" />
-        <Quick to="/hadith" icon={Library} label="Hadith" />
+        <Link to="/quran/$surah" params={{ surah: "36" }} className="rounded-2xl border border-border bg-card p-3.5 flex items-center gap-2 text-sm font-semibold active:scale-[0.98]">
+          <Play className="h-4 w-4 text-primary" /> Listen Quran
+        </Link>
+        <Link to="/dua" className="rounded-2xl border border-border bg-card p-3.5 flex items-center gap-2 text-sm font-semibold active:scale-[0.98]">
+          <Heart className="h-4 w-4 text-primary" /> Open Duas
+        </Link>
+        <Link to="/tasbih" className="rounded-2xl border border-border bg-card p-3.5 flex items-center gap-2 text-sm font-semibold active:scale-[0.98]">
+          <ListOrdered className="h-4 w-4 text-primary" /> Dhikr Counter
+        </Link>
+        <Link to="/hadith" className="rounded-2xl border border-border bg-card p-3.5 flex items-center gap-2 text-sm font-semibold active:scale-[0.98]">
+          <Library className="h-4 w-4 text-primary" /> Hadith
+        </Link>
         <button
           onClick={share}
           className="col-span-2 rounded-2xl border border-border bg-card p-3.5 flex items-center justify-center gap-2 text-sm font-semibold active:scale-[0.98]"
@@ -184,24 +193,3 @@ function Section({ title, children }: { title: string; children: React.ReactNode
     </div>
   );
 }
-
-function Quick({
-  to, params, icon: Icon, label,
-}: {
-  to: string; params?: Record<string, string>; icon: React.ComponentType<{ className?: string }>; label: string;
-}) {
-  return (
-    <Link
-      // @ts-expect-error generic link
-      to={to}
-      // @ts-expect-error generic link
-      params={params}
-      className="rounded-2xl border border-border bg-card p-3.5 flex items-center gap-2 text-sm font-semibold active:scale-[0.98]"
-    >
-      <Icon className="h-4 w-4 text-primary" /> {label}
-    </Link>
-  );
-}
-
-import BookOpenIcon from "lucide-react/dist/esm/icons/book-open";
-void BookOpen; void BookOpenIcon;

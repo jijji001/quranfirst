@@ -85,6 +85,7 @@ function More() {
                 ))}
               </div>
             </li>
+            <MoreItem to="/about" icon={User} label="About the Developer" />
             <li
               className="flex items-center gap-3 px-4 py-3 text-sm text-destructive"
               onClick={() => {

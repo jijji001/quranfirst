@@ -1,12 +1,19 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, BookOpen, MessageCircle, Compass, Sparkles } from "lucide-react";
+import { Home, BookOpen, MessageCircle, Compass, Sparkles, Heart } from "lucide-react";
 import type { ReactNode } from "react";
 
-export function AppShell({ children, hideNav }: { children: ReactNode; hideNav?: boolean }) {
+export function AppShell({ children, hideNav, hideFooter }: { children: ReactNode; hideNav?: boolean; hideFooter?: boolean }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   return (
     <div className="min-h-screen flex flex-col max-w-md mx-auto relative">
       <main className={`flex-1 ${hideNav ? "" : "pb-20"}`}>{children}</main>
+      {!hideFooter && (
+        <footer className="py-3 text-center">
+          <p className="text-[11px] text-muted-foreground inline-flex items-center gap-1">
+            Created with <Heart className="h-3 w-3 text-destructive fill-current" /> by JIJJI
+          </p>
+        </footer>
+      )}
       {!hideNav && (
         <nav className="fixed bottom-0 inset-x-0 z-40 max-w-md mx-auto border-t border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
           <ul className="grid grid-cols-5 text-xs">

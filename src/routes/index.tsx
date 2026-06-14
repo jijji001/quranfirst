@@ -7,7 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import {
   BookOpen, Sparkles, Library, Heart, ListOrdered, Clock, Bell,
   Sun, Flame, Target, BarChart3, Compass, Calendar, Bookmark,
-  LifeBuoy, CalendarDays, CheckSquare,
+  LifeBuoy, CalendarDays, CheckSquare, Mail, Phone,
 } from "lucide-react";
 import type { ComponentType } from "react";
 

@@ -3,7 +3,7 @@ import { AppShell, PageHeader } from "@/components/AppShell";
 import { OnboardingGate } from "@/components/OnboardingGate";
 import { useOnboarding, useStreak, useTheme, saveOnboarding } from "@/lib/storage";
 import { Switch } from "@/components/ui/switch";
-import { Library, Heart, ListOrdered, Sun, Clock, RefreshCw } from "lucide-react";
+import { Library, Heart, ListOrdered, Sun, Clock, RefreshCw, User } from "lucide-react";
 
 export const Route = createFileRoute("/more")({
   head: () => ({

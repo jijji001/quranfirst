@@ -2,10 +2,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useOnboarding, useStreak, useMounted, getTodayMinutes, useLastSurah } from "@/lib/storage";
 import { OnboardingGate } from "@/components/OnboardingGate";
 import { AppShell } from "@/components/AppShell";
+import { DailyMotivation } from "@/components/DailyMotivation";
 import { Progress } from "@/components/ui/progress";
 import {
   BookOpen, Sparkles, Library, Heart, ListOrdered, Clock, Bell,
   Sun, Flame, Target, BarChart3, Compass, Calendar, Bookmark,
+  LifeBuoy, CalendarDays, CheckSquare,
 } from "lucide-react";
 import type { ComponentType } from "react";
 
@@ -90,6 +92,23 @@ function Dashboard() {
         </Link>
       )}
 
+      <Link
+        to="/emergency"
+        className="mt-4 flex items-center gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-3.5 active:scale-[0.98] transition-transform"
+      >
+        <div className="h-10 w-10 rounded-xl bg-destructive/10 text-destructive grid place-items-center">
+          <LifeBuoy className="h-5 w-5" />
+        </div>
+        <div className="flex-1">
+          <p className="text-sm font-semibold">Emergency Iman Mode</p>
+          <p className="text-xs text-muted-foreground">Anxious, sad, or struggling? One tap for support.</p>
+        </div>
+      </Link>
+
+      <div className="mt-4">
+        <DailyMotivation />
+      </div>
+
       <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mt-7 mb-3">
         Quick start
       </h2>
@@ -104,6 +123,9 @@ function Dashboard() {
         <Tile to="/adhkar" icon={Sun} label="Morning/Eve" />
         <Tile to="/qibla" icon={Compass} label="Qibla" />
         <Tile to="/bookmarks" icon={Bookmark} label="Bookmarks" />
+        <Tile to="/calendar" icon={CalendarDays} label="Hijri Calendar" />
+        <Tile to="/goals" icon={Target} label="Worship Goals" />
+        <Tile to="/deeds" icon={CheckSquare} label="Good Deeds" />
       </div>
 
       <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mt-7 mb-3">

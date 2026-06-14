@@ -75,6 +75,5 @@ function Item({
       {ref && <p className="text-xs text-primary font-semibold mt-1">{ref}</p>}
     </div>
   );
-  // @ts-expect-error link generic
-  return link ? <Link to={link.to} className="block active:bg-accent">{content}</Link> : content;
+  return link ? <Link to={link.to as never} className="block active:bg-accent">{content}</Link> : content;
 }

@@ -27,7 +27,7 @@ export const Route = createFileRoute("/quran")({
   ),
 });
 
-type Tab = "surah" | "juz" | "page";
+type Tab = "surah" | "juz" | "hizb" | "page";
 
 function QuranBrowser() {
   const [tab, setTab] = useState<Tab>("surah");

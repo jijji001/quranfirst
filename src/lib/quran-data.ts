@@ -254,6 +254,32 @@ export function ayahAudioUrl(globalAyahNumber: number): string {
   return `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${globalAyahNumber}.mp3`;
 }
 
+export type SearchHit = {
+  surah: number;
+  ayah: number;
+  surahName: string;
+  english: string;
+};
+
+export async function searchQuran(keyword: string): Promise<SearchHit[]> {
+  const q = keyword.trim();
+  if (q.length < 2) return [];
+  const res = await fetch(
+    `https://api.alquran.cloud/v1/search/${encodeURIComponent(q)}/all/en.sahih`,
+  );
+  if (!res.ok) return [];
+  const data = (await res.json()) as {
+    data?: { matches?: Array<{ surah: { number: number; englishName: string }; numberInSurah: number; text: string }> };
+  };
+  const matches = data.data?.matches ?? [];
+  return matches.slice(0, 50).map((m) => ({
+    surah: m.surah.number,
+    ayah: m.numberInSurah,
+    surahName: m.surah.englishName,
+    english: m.text,
+  }));
+}
+
 // Parse "2:255" / "2 255" / "Al-Baqara 255" loosely → {surah, ayah} or null
 export function parseRef(input: string): { surah: number; ayah: number } | null {
   const m = input.trim().match(/^(\d{1,3})\s*[:.\s]\s*(\d{1,3})$/);

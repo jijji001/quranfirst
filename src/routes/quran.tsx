@@ -229,6 +229,24 @@ function JuzGrid() {
   );
 }
 
+function HizbGrid() {
+  return (
+    <div className="grid grid-cols-4 gap-2">
+      {Array.from({ length: 60 }, (_, i) => i + 1).map((h) => (
+        <Link
+          key={h}
+          to="/quran/hizb/$hizb"
+          params={{ hizb: String(h) }}
+          className="rounded-xl border border-border bg-card p-3 text-center active:bg-accent"
+        >
+          <p className="text-[10px] uppercase text-muted-foreground tracking-wider">Hizb</p>
+          <p className="text-xl font-bold text-primary">{h}</p>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 function PageGrid() {
   return (
     <div className="grid grid-cols-5 gap-2">

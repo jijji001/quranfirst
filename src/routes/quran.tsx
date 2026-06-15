@@ -1,11 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState, useMemo } from "react";
-import { SURAHS, parseRef } from "@/lib/quran-data";
+import { useState, useMemo, useEffect } from "react";
+import { SURAHS, parseRef, searchQuran, type SearchHit } from "@/lib/quran-data";
 import { AppShell, PageHeader } from "@/components/AppShell";
 import { OnboardingGate } from "@/components/OnboardingGate";
 import { useLastSurah } from "@/lib/storage";
 import { useVerseBookmarks } from "@/lib/bookmarks";
-import { Search, BookOpen, Bookmark } from "lucide-react";
+import { Search, BookOpen, Bookmark, Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/quran")({
   head: () => ({

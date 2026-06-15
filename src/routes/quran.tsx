@@ -27,7 +27,7 @@ export const Route = createFileRoute("/quran")({
   ),
 });
 
-type Tab = "surah" | "juz" | "page";
+type Tab = "surah" | "juz" | "hizb" | "page";
 
 function QuranBrowser() {
   const [tab, setTab] = useState<Tab>("surah");
@@ -147,8 +147,8 @@ function QuranBrowser() {
         </div>
 
         {/* Tabs */}
-        <div className="mt-4 grid grid-cols-3 rounded-xl bg-muted p-1 text-sm">
-          {(["surah", "juz", "page"] as Tab[]).map((t) => (
+        <div className="mt-4 grid grid-cols-4 rounded-xl bg-muted p-1 text-sm">
+          {(["surah", "juz", "hizb", "page"] as Tab[]).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
@@ -164,6 +164,7 @@ function QuranBrowser() {
         <div className="mt-4">
           {tab === "surah" && <SurahList q={q} />}
           {tab === "juz" && <JuzGrid />}
+          {tab === "hizb" && <HizbGrid />}
           {tab === "page" && <PageGrid />}
         </div>
       </div>
@@ -222,6 +223,24 @@ function JuzGrid() {
         >
           <p className="text-xs uppercase text-muted-foreground tracking-wider">Juz</p>
           <p className="text-2xl font-bold text-primary">{j}</p>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+function HizbGrid() {
+  return (
+    <div className="grid grid-cols-4 gap-2">
+      {Array.from({ length: 60 }, (_, i) => i + 1).map((h) => (
+        <Link
+          key={h}
+          to="/quran/hizb/$hizb"
+          params={{ hizb: String(h) }}
+          className="rounded-xl border border-border bg-card p-3 text-center active:bg-accent"
+        >
+          <p className="text-[10px] uppercase text-muted-foreground tracking-wider">Hizb</p>
+          <p className="text-xl font-bold text-primary">{h}</p>
         </Link>
       ))}
     </div>

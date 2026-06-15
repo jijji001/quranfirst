@@ -32,6 +32,7 @@ import { Route as HadithCollectionRouteImport } from './routes/hadith.$collectio
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as QuranPagePageRouteImport } from './routes/quran.page.$page'
 import { Route as QuranJuzJuzRouteImport } from './routes/quran.juz.$juz'
+import { Route as QuranHizbHizbRouteImport } from './routes/quran.hizb.$hizb'
 
 const TasbihRoute = TasbihRouteImport.update({
   id: '/tasbih',
@@ -148,6 +149,11 @@ const QuranJuzJuzRoute = QuranJuzJuzRouteImport.update({
   path: '/juz/$juz',
   getParentRoute: () => QuranRoute,
 } as any)
+const QuranHizbHizbRoute = QuranHizbHizbRouteImport.update({
+  id: '/hizb/$hizb',
+  path: '/hizb/$hizb',
+  getParentRoute: () => QuranRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -171,6 +177,7 @@ export interface FileRoutesByFullPath {
   '/hadith/$collection': typeof HadithCollectionRoute
   '/hadith/daily': typeof HadithDailyRoute
   '/quran/$surah': typeof QuranSurahRoute
+  '/quran/hizb/$hizb': typeof QuranHizbHizbRoute
   '/quran/juz/$juz': typeof QuranJuzJuzRoute
   '/quran/page/$page': typeof QuranPagePageRoute
 }
@@ -196,6 +203,7 @@ export interface FileRoutesByTo {
   '/hadith/$collection': typeof HadithCollectionRoute
   '/hadith/daily': typeof HadithDailyRoute
   '/quran/$surah': typeof QuranSurahRoute
+  '/quran/hizb/$hizb': typeof QuranHizbHizbRoute
   '/quran/juz/$juz': typeof QuranJuzJuzRoute
   '/quran/page/$page': typeof QuranPagePageRoute
 }
@@ -222,6 +230,7 @@ export interface FileRoutesById {
   '/hadith/$collection': typeof HadithCollectionRoute
   '/hadith/daily': typeof HadithDailyRoute
   '/quran/$surah': typeof QuranSurahRoute
+  '/quran/hizb/$hizb': typeof QuranHizbHizbRoute
   '/quran/juz/$juz': typeof QuranJuzJuzRoute
   '/quran/page/$page': typeof QuranPagePageRoute
 }
@@ -249,6 +258,7 @@ export interface FileRouteTypes {
     | '/hadith/$collection'
     | '/hadith/daily'
     | '/quran/$surah'
+    | '/quran/hizb/$hizb'
     | '/quran/juz/$juz'
     | '/quran/page/$page'
   fileRoutesByTo: FileRoutesByTo
@@ -274,6 +284,7 @@ export interface FileRouteTypes {
     | '/hadith/$collection'
     | '/hadith/daily'
     | '/quran/$surah'
+    | '/quran/hizb/$hizb'
     | '/quran/juz/$juz'
     | '/quran/page/$page'
   id:
@@ -299,6 +310,7 @@ export interface FileRouteTypes {
     | '/hadith/$collection'
     | '/hadith/daily'
     | '/quran/$surah'
+    | '/quran/hizb/$hizb'
     | '/quran/juz/$juz'
     | '/quran/page/$page'
   fileRoutesById: FileRoutesById
@@ -487,6 +499,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof QuranJuzJuzRouteImport
       parentRoute: typeof QuranRoute
     }
+    '/quran/hizb/$hizb': {
+      id: '/quran/hizb/$hizb'
+      path: '/hizb/$hizb'
+      fullPath: '/quran/hizb/$hizb'
+      preLoaderRoute: typeof QuranHizbHizbRouteImport
+      parentRoute: typeof QuranRoute
+    }
   }
 }
 
@@ -505,12 +524,14 @@ const HadithRouteWithChildren =
 
 interface QuranRouteChildren {
   QuranSurahRoute: typeof QuranSurahRoute
+  QuranHizbHizbRoute: typeof QuranHizbHizbRoute
   QuranJuzJuzRoute: typeof QuranJuzJuzRoute
   QuranPagePageRoute: typeof QuranPagePageRoute
 }
 
 const QuranRouteChildren: QuranRouteChildren = {
   QuranSurahRoute: QuranSurahRoute,
+  QuranHizbHizbRoute: QuranHizbHizbRoute,
   QuranJuzJuzRoute: QuranJuzJuzRoute,
   QuranPagePageRoute: QuranPagePageRoute,
 }

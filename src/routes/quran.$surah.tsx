@@ -10,7 +10,8 @@ import {
   isVerseBookmarked,
 } from "@/lib/bookmarks";
 import { AyahSheet } from "@/components/AyahSheet";
-import { Bookmark, BookmarkCheck, Pause, Play, Square } from "lucide-react";
+import { Bookmark, BookmarkCheck, Pause, Play, Square, SkipBack, SkipForward, Gauge } from "lucide-react";
+import { Slider } from "@/components/ui/slider";
 
 export const Route = createFileRoute("/quran/$surah")({
   head: ({ params }) => {
@@ -49,7 +50,12 @@ function SurahPage() {
   const [activeAyah, setActiveAyah] = useState<Ayah | null>(null);
   const [playing, setPlaying] = useState<number | null>(null); // numberInSurah
   const [paused, setPaused] = useState(false);
+  const [speed, setSpeed] = useState(1);
+  const [progress, setProgress] = useState(0); // 0..1
+  const [duration, setDuration] = useState(0);
+  const [currentTime, setCurrentTime] = useState(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const playingIdxRef = useRef<number>(-1);
   const [bookmarks] = useVerseBookmarks();
 
   // Track reading time — 1 minute every 60s on this page
@@ -80,34 +86,39 @@ function SurahPage() {
     return () => io.disconnect();
   }, [data, num]);
 
+  function playAt(i: number) {
+    if (!data) return;
+    if (i < 0 || i >= data.length) {
+      setPlaying(null);
+      return;
+    }
+    const target = data[i];
+    if (!target.number) {
+      playAt(i + 1);
+      return;
+    }
+    playingIdxRef.current = i;
+    setPlaying(target.numberInSurah);
+    setPaused(false);
+    const el = audioRef.current!;
+    el.src = ayahAudioUrl(target.number);
+    el.playbackRate = speed;
+    el.onended = () => playAt(i + 1);
+    el.onerror = () => setPlaying(null);
+    el.ontimeupdate = () => {
+      setCurrentTime(el.currentTime);
+      setDuration(el.duration || 0);
+      setProgress(el.duration ? el.currentTime / el.duration : 0);
+    };
+    void el.play();
+    const node = document.querySelector(`[data-ayah="${target.numberInSurah}"]`);
+    node?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
   function playFrom(a: Ayah) {
     if (!data) return;
-    const list = data;
-    const idx = list.findIndex((x) => x.numberInSurah === a.numberInSurah);
-    if (idx < 0) return;
-    const startAt = idx;
-    const play = (i: number) => {
-      if (i >= list.length) {
-        setPlaying(null);
-        return;
-      }
-      const target = list[i];
-      if (!target.number) {
-        play(i + 1);
-        return;
-      }
-      setPlaying(target.numberInSurah);
-      setPaused(false);
-      const el = audioRef.current!;
-      el.src = ayahAudioUrl(target.number);
-      el.onended = () => play(i + 1);
-      el.onerror = () => setPlaying(null);
-      void el.play();
-      // scroll into view
-      const node = document.querySelector(`[data-ayah="${target.numberInSurah}"]`);
-      node?.scrollIntoView({ behavior: "smooth", block: "center" });
-    };
-    play(startAt);
+    const idx = data.findIndex((x) => x.numberInSurah === a.numberInSurah);
+    if (idx >= 0) playAt(idx);
   }
 
   function togglePause() {
@@ -130,6 +141,28 @@ function SurahPage() {
     el.load();
     setPlaying(null);
     setPaused(false);
+    setProgress(0);
+    setCurrentTime(0);
+    setDuration(0);
+  }
+
+  function seek(p: number) {
+    const el = audioRef.current;
+    if (!el || !el.duration) return;
+    el.currentTime = p * el.duration;
+  }
+
+  function changeSpeed() {
+    const next = speed === 1 ? 1.25 : speed === 1.25 ? 1.5 : speed === 1.5 ? 2 : speed === 2 ? 0.75 : 1;
+    setSpeed(next);
+    if (audioRef.current) audioRef.current.playbackRate = next;
+  }
+
+  function fmt(t: number) {
+    if (!isFinite(t)) return "0:00";
+    const m = Math.floor(t / 60);
+    const s = Math.floor(t % 60);
+    return `${m}:${String(s).padStart(2, "0")}`;
   }
 
   if (!meta) return <PageHeader title="Not found" back="/quran" />;
@@ -219,27 +252,66 @@ function SurahPage() {
 
       {playing !== null && (
         <div className="fixed bottom-20 inset-x-0 z-30 max-w-md mx-auto px-3">
-          <div className="rounded-2xl bg-primary text-primary-foreground shadow-lg px-4 py-2.5 flex items-center gap-3">
-            <div className="flex-1 text-sm">
-              <p className="text-xs opacity-80">Reciting · Mishary Alafasy</p>
-              <p className="font-semibold">
-                {meta.englishName} · Ayah {playing}
-              </p>
+          <div className="rounded-2xl bg-primary text-primary-foreground shadow-lg px-4 py-3 space-y-2">
+            <div className="flex items-center gap-2">
+              <div className="flex-1 min-w-0">
+                <p className="text-[10px] uppercase tracking-wider opacity-80">Mishary Alafasy</p>
+                <p className="text-sm font-semibold truncate">
+                  {meta.englishName} · Ayah {playing}
+                </p>
+              </div>
+              <button
+                onClick={changeSpeed}
+                className="h-8 px-2 rounded-full bg-primary-foreground/15 text-xs font-semibold flex items-center gap-1"
+                aria-label="Playback speed"
+              >
+                <Gauge className="h-3.5 w-3.5" />
+                {speed}x
+              </button>
             </div>
-            <button
-              onClick={togglePause}
-              className="h-9 w-9 grid place-items-center rounded-full bg-primary-foreground/15"
-              aria-label={paused ? "Play" : "Pause"}
-            >
-              {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
-            </button>
-            <button
-              onClick={stopAudio}
-              className="h-9 w-9 grid place-items-center rounded-full bg-primary-foreground/15"
-              aria-label="Stop"
-            >
-              <Square className="h-4 w-4" />
-            </button>
+            <div className="flex items-center gap-2 text-[10px] opacity-90">
+              <span className="tabular-nums w-8">{fmt(currentTime)}</span>
+              <Slider
+                value={[progress * 100]}
+                max={100}
+                step={0.5}
+                onValueChange={(v) => seek((v[0] ?? 0) / 100)}
+                className="flex-1"
+              />
+              <span className="tabular-nums w-8 text-right">{fmt(duration)}</span>
+            </div>
+            <div className="flex items-center justify-center gap-2">
+              <button
+                onClick={() => playAt(playingIdxRef.current - 1)}
+                disabled={playingIdxRef.current <= 0}
+                className="h-9 w-9 grid place-items-center rounded-full bg-primary-foreground/15 disabled:opacity-40"
+                aria-label="Previous ayah"
+              >
+                <SkipBack className="h-4 w-4" />
+              </button>
+              <button
+                onClick={togglePause}
+                className="h-10 w-10 grid place-items-center rounded-full bg-primary-foreground text-primary"
+                aria-label={paused ? "Play" : "Pause"}
+              >
+                {paused ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}
+              </button>
+              <button
+                onClick={() => playAt(playingIdxRef.current + 1)}
+                disabled={!data || playingIdxRef.current >= (data.length - 1)}
+                className="h-9 w-9 grid place-items-center rounded-full bg-primary-foreground/15 disabled:opacity-40"
+                aria-label="Next ayah"
+              >
+                <SkipForward className="h-4 w-4" />
+              </button>
+              <button
+                onClick={stopAudio}
+                className="h-9 w-9 grid place-items-center rounded-full bg-primary-foreground/15 ml-2"
+                aria-label="Stop"
+              >
+                <Square className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         </div>
       )}

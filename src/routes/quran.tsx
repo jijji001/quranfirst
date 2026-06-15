@@ -1,11 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState, useMemo } from "react";
-import { SURAHS, parseRef } from "@/lib/quran-data";
+import { useState, useMemo, useEffect } from "react";
+import { SURAHS, parseRef, searchQuran, type SearchHit } from "@/lib/quran-data";
 import { AppShell, PageHeader } from "@/components/AppShell";
 import { OnboardingGate } from "@/components/OnboardingGate";
 import { useLastSurah } from "@/lib/storage";
 import { useVerseBookmarks } from "@/lib/bookmarks";
-import { Search, BookOpen, Bookmark } from "lucide-react";
+import { Search, BookOpen, Bookmark, Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/quran")({
   head: () => ({
@@ -35,9 +35,28 @@ function QuranBrowser() {
   const [lastSurah] = useLastSurah();
   const [bookmarks] = useVerseBookmarks();
   const navigate = useNavigate();
+  const [hits, setHits] = useState<SearchHit[] | null>(null);
+  const [searching, setSearching] = useState(false);
 
-  // "2:255" jump shortcut
   const ref = parseRef(q);
+  const term = q.trim();
+  const isKeyword = !ref && term.length >= 3 && !/^\d+$/.test(term);
+
+  // Debounced keyword search (Arabic verses are searched against Saheeh English)
+  useEffect(() => {
+    if (!isKeyword) {
+      setHits(null);
+      return;
+    }
+    setSearching(true);
+    const t = setTimeout(() => {
+      searchQuran(term)
+        .then(setHits)
+        .catch(() => setHits([]))
+        .finally(() => setSearching(false));
+    }, 350);
+    return () => clearTimeout(t);
+  }, [term, isKeyword]);
 
   function jumpRef() {
     if (!ref) return;
@@ -55,9 +74,12 @@ function QuranBrowser() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && jumpRef()}
-            placeholder='Search surah, or "2:255" to jump…'
-            className="w-full rounded-xl border border-input bg-card pl-10 pr-3 py-2.5 text-sm"
+            placeholder='Surah, "2:255", or keyword (e.g. "patience")…'
+            className="w-full rounded-xl border border-input bg-card pl-10 pr-9 py-2.5 text-sm"
           />
+          {searching && (
+            <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground animate-spin" />
+          )}
         </div>
         {ref && (
           <button
@@ -66,6 +88,33 @@ function QuranBrowser() {
           >
             Go to {SURAHS.find((s) => s.number === ref.surah)?.englishName} {ref.surah}:{ref.ayah} →
           </button>
+        )}
+
+        {hits && (
+          <div className="mt-3">
+            <p className="text-xs uppercase tracking-wider text-muted-foreground mb-2">
+              {hits.length} verse{hits.length === 1 ? "" : "s"} matching "{term}"
+            </p>
+            <ul className="space-y-2">
+              {hits.map((h) => (
+                <li key={`${h.surah}:${h.ayah}`}>
+                  <Link
+                    to="/quran/$surah"
+                    params={{ surah: String(h.surah) }}
+                    className="block rounded-xl border border-border bg-card p-3 active:bg-accent"
+                  >
+                    <p className="text-xs text-primary font-semibold">
+                      {h.surahName} · {h.surah}:{h.ayah}
+                    </p>
+                    <p className="text-sm text-muted-foreground mt-1 line-clamp-3">{h.english}</p>
+                  </Link>
+                </li>
+              ))}
+              {hits.length === 0 && !searching && (
+                <li className="text-sm text-muted-foreground text-center py-4">No matches found.</li>
+              )}
+            </ul>
+          </div>
         )}
 
         {/* Quick rows */}

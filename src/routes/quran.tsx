@@ -147,8 +147,8 @@ function QuranBrowser() {
         </div>
 
         {/* Tabs */}
-        <div className="mt-4 grid grid-cols-3 rounded-xl bg-muted p-1 text-sm">
-          {(["surah", "juz", "page"] as Tab[]).map((t) => (
+        <div className="mt-4 grid grid-cols-4 rounded-xl bg-muted p-1 text-sm">
+          {(["surah", "juz", "hizb", "page"] as Tab[]).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
@@ -164,6 +164,7 @@ function QuranBrowser() {
         <div className="mt-4">
           {tab === "surah" && <SurahList q={q} />}
           {tab === "juz" && <JuzGrid />}
+          {tab === "hizb" && <HizbGrid />}
           {tab === "page" && <PageGrid />}
         </div>
       </div>

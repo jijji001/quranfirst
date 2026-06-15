@@ -215,6 +215,39 @@ export async function fetchJuz(juz: number): Promise<Ayah[]> {
   return ayahs;
 }
 
+// Hizb (1..60) = 4 hizb-quarters. Fetch quarters in parallel and concatenate.
+export async function fetchHizb(hizb: number): Promise<Ayah[]> {
+  const cached = cacheGet<Ayah[]>(HIZB_CACHE + hizb);
+  if (cached) return cached;
+  const quarters = [hizb * 4 - 3, hizb * 4 - 2, hizb * 4 - 1, hizb * 4];
+  const results = await Promise.all(
+    quarters.map(async (q) => {
+      const res = await fetch(
+        `https://api.alquran.cloud/v1/hizbQuarter/${q}/editions/quran-uthmani,en.sahih`,
+      );
+      if (!res.ok) throw new Error("Failed to load hizb");
+      const data = (await res.json()) as { data: Array<{ ayahs: ApiAyah[] }> };
+      const ar = data.data[0].ayahs;
+      const en = data.data[1].ayahs;
+      return ar.map<Ayah>((a, i) => ({
+        number: a.number,
+        numberInSurah: a.numberInSurah,
+        surah: a.surah?.number ?? 0,
+        surahName: a.surah?.englishName,
+        arabic: a.text,
+        english: en[i]?.text ?? "",
+        page: a.page,
+        juz: a.juz,
+      }));
+    }),
+  );
+  const ayahs = results.flat();
+  cacheSet(HIZB_CACHE + hizb, ayahs);
+  return ayahs;
+}
+
+
+
 export async function fetchPage(page: number): Promise<Ayah[]> {
   const cached = cacheGet<Ayah[]>(PAGE_CACHE + page);
   if (cached) return cached;

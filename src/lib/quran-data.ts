@@ -138,6 +138,7 @@ export type Ayah = {
 
 const SURAH_CACHE = "qf:surah:";
 const JUZ_CACHE = "qf:juz:";
+const HIZB_CACHE = "qf:hizb:";
 const PAGE_CACHE = "qf:page:";
 const TAFSIR_CACHE = "qf:tafsir:";
 

@@ -50,7 +50,12 @@ function SurahPage() {
   const [activeAyah, setActiveAyah] = useState<Ayah | null>(null);
   const [playing, setPlaying] = useState<number | null>(null); // numberInSurah
   const [paused, setPaused] = useState(false);
+  const [speed, setSpeed] = useState(1);
+  const [progress, setProgress] = useState(0); // 0..1
+  const [duration, setDuration] = useState(0);
+  const [currentTime, setCurrentTime] = useState(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const playingIdxRef = useRef<number>(-1);
   const [bookmarks] = useVerseBookmarks();
 
   // Track reading time — 1 minute every 60s on this page

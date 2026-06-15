@@ -86,34 +86,39 @@ function SurahPage() {
     return () => io.disconnect();
   }, [data, num]);
 
+  function playAt(i: number) {
+    if (!data) return;
+    if (i < 0 || i >= data.length) {
+      setPlaying(null);
+      return;
+    }
+    const target = data[i];
+    if (!target.number) {
+      playAt(i + 1);
+      return;
+    }
+    playingIdxRef.current = i;
+    setPlaying(target.numberInSurah);
+    setPaused(false);
+    const el = audioRef.current!;
+    el.src = ayahAudioUrl(target.number);
+    el.playbackRate = speed;
+    el.onended = () => playAt(i + 1);
+    el.onerror = () => setPlaying(null);
+    el.ontimeupdate = () => {
+      setCurrentTime(el.currentTime);
+      setDuration(el.duration || 0);
+      setProgress(el.duration ? el.currentTime / el.duration : 0);
+    };
+    void el.play();
+    const node = document.querySelector(`[data-ayah="${target.numberInSurah}"]`);
+    node?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
   function playFrom(a: Ayah) {
     if (!data) return;
-    const list = data;
-    const idx = list.findIndex((x) => x.numberInSurah === a.numberInSurah);
-    if (idx < 0) return;
-    const startAt = idx;
-    const play = (i: number) => {
-      if (i >= list.length) {
-        setPlaying(null);
-        return;
-      }
-      const target = list[i];
-      if (!target.number) {
-        play(i + 1);
-        return;
-      }
-      setPlaying(target.numberInSurah);
-      setPaused(false);
-      const el = audioRef.current!;
-      el.src = ayahAudioUrl(target.number);
-      el.onended = () => play(i + 1);
-      el.onerror = () => setPlaying(null);
-      void el.play();
-      // scroll into view
-      const node = document.querySelector(`[data-ayah="${target.numberInSurah}"]`);
-      node?.scrollIntoView({ behavior: "smooth", block: "center" });
-    };
-    play(startAt);
+    const idx = data.findIndex((x) => x.numberInSurah === a.numberInSurah);
+    if (idx >= 0) playAt(idx);
   }
 
   function togglePause() {
@@ -136,6 +141,28 @@ function SurahPage() {
     el.load();
     setPlaying(null);
     setPaused(false);
+    setProgress(0);
+    setCurrentTime(0);
+    setDuration(0);
+  }
+
+  function seek(p: number) {
+    const el = audioRef.current;
+    if (!el || !el.duration) return;
+    el.currentTime = p * el.duration;
+  }
+
+  function changeSpeed() {
+    const next = speed === 1 ? 1.25 : speed === 1.25 ? 1.5 : speed === 1.5 ? 2 : speed === 2 ? 0.75 : 1;
+    setSpeed(next);
+    if (audioRef.current) audioRef.current.playbackRate = next;
+  }
+
+  function fmt(t: number) {
+    if (!isFinite(t)) return "0:00";
+    const m = Math.floor(t / 60);
+    const s = Math.floor(t % 60);
+    return `${m}:${String(s).padStart(2, "0")}`;
   }
 
   if (!meta) return <PageHeader title="Not found" back="/quran" />;

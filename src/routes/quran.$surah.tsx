@@ -252,27 +252,66 @@ function SurahPage() {
 
       {playing !== null && (
         <div className="fixed bottom-20 inset-x-0 z-30 max-w-md mx-auto px-3">
-          <div className="rounded-2xl bg-primary text-primary-foreground shadow-lg px-4 py-2.5 flex items-center gap-3">
-            <div className="flex-1 text-sm">
-              <p className="text-xs opacity-80">Reciting · Mishary Alafasy</p>
-              <p className="font-semibold">
-                {meta.englishName} · Ayah {playing}
-              </p>
+          <div className="rounded-2xl bg-primary text-primary-foreground shadow-lg px-4 py-3 space-y-2">
+            <div className="flex items-center gap-2">
+              <div className="flex-1 min-w-0">
+                <p className="text-[10px] uppercase tracking-wider opacity-80">Mishary Alafasy</p>
+                <p className="text-sm font-semibold truncate">
+                  {meta.englishName} · Ayah {playing}
+                </p>
+              </div>
+              <button
+                onClick={changeSpeed}
+                className="h-8 px-2 rounded-full bg-primary-foreground/15 text-xs font-semibold flex items-center gap-1"
+                aria-label="Playback speed"
+              >
+                <Gauge className="h-3.5 w-3.5" />
+                {speed}x
+              </button>
             </div>
-            <button
-              onClick={togglePause}
-              className="h-9 w-9 grid place-items-center rounded-full bg-primary-foreground/15"
-              aria-label={paused ? "Play" : "Pause"}
-            >
-              {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
-            </button>
-            <button
-              onClick={stopAudio}
-              className="h-9 w-9 grid place-items-center rounded-full bg-primary-foreground/15"
-              aria-label="Stop"
-            >
-              <Square className="h-4 w-4" />
-            </button>
+            <div className="flex items-center gap-2 text-[10px] opacity-90">
+              <span className="tabular-nums w-8">{fmt(currentTime)}</span>
+              <Slider
+                value={[progress * 100]}
+                max={100}
+                step={0.5}
+                onValueChange={(v) => seek((v[0] ?? 0) / 100)}
+                className="flex-1"
+              />
+              <span className="tabular-nums w-8 text-right">{fmt(duration)}</span>
+            </div>
+            <div className="flex items-center justify-center gap-2">
+              <button
+                onClick={() => playAt(playingIdxRef.current - 1)}
+                disabled={playingIdxRef.current <= 0}
+                className="h-9 w-9 grid place-items-center rounded-full bg-primary-foreground/15 disabled:opacity-40"
+                aria-label="Previous ayah"
+              >
+                <SkipBack className="h-4 w-4" />
+              </button>
+              <button
+                onClick={togglePause}
+                className="h-10 w-10 grid place-items-center rounded-full bg-primary-foreground text-primary"
+                aria-label={paused ? "Play" : "Pause"}
+              >
+                {paused ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}
+              </button>
+              <button
+                onClick={() => playAt(playingIdxRef.current + 1)}
+                disabled={!data || playingIdxRef.current >= (data.length - 1)}
+                className="h-9 w-9 grid place-items-center rounded-full bg-primary-foreground/15 disabled:opacity-40"
+                aria-label="Next ayah"
+              >
+                <SkipForward className="h-4 w-4" />
+              </button>
+              <button
+                onClick={stopAudio}
+                className="h-9 w-9 grid place-items-center rounded-full bg-primary-foreground/15 ml-2"
+                aria-label="Stop"
+              >
+                <Square className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         </div>
       )}

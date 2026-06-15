@@ -10,7 +10,8 @@ import {
   isVerseBookmarked,
 } from "@/lib/bookmarks";
 import { AyahSheet } from "@/components/AyahSheet";
-import { Bookmark, BookmarkCheck, Pause, Play, Square } from "lucide-react";
+import { Bookmark, BookmarkCheck, Pause, Play, Square, SkipBack, SkipForward, Gauge } from "lucide-react";
+import { Slider } from "@/components/ui/slider";
 
 export const Route = createFileRoute("/quran/$surah")({
   head: ({ params }) => {

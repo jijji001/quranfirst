@@ -5,7 +5,7 @@ import { COLLECTIONS, UPCOMING_COLLECTIONS } from "@/lib/hadith-data";
 import { useHadithBookmarks } from "@/lib/bookmarks";
 import { Bookmark, Calendar, Library } from "lucide-react";
 
-export const Route = createFileRoute("/hadith")({
+export const Route = createFileRoute("/hadith/")({
   head: () => ({
     meta: [
       { title: "Hadith Library — Quran First" },

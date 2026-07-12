@@ -7,7 +7,7 @@ import { useLastSurah } from "@/lib/storage";
 import { useVerseBookmarks } from "@/lib/bookmarks";
 import { Search, BookOpen, Bookmark, Loader2 } from "lucide-react";
 
-export const Route = createFileRoute("/quran")({
+export const Route = createFileRoute("/quran/")({
   head: () => ({
     meta: [
       { title: "Quran Reader — Quran First" },
